@@ -1,0 +1,859 @@
+{
+  "name": "show_daily",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -4288,
+        -336
+      ],
+      "id": "c0ec2c08-50da-4013-a952-ced7df7cac6d",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754126807,
+          "mode": "list",
+          "cachedResultName": "X Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1754126807"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Waiting"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1520,
+        -512
+      ],
+      "id": "efb65c5a-d3c0-42c4-a83e-fc7e5b7463ab",
+      "name": "Get row(s) in sheet14",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }} ",
+        "text": "=<b>Above is {{ $json.count }} / {{ $('Get row(s) in sheet13').all().length }} contents of waiting daily content.</b>\n- Please Aprove All\n- There still more : <b>{{ $('Get row(s) in sheet13').all().length - $json.count }}</b>\n\nUsing <b>/continue</b> to the following content",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        -352
+      ],
+      "id": "bb19f211-586e-4688-b513-e6754bc2fa66",
+      "name": "Send a text message28",
+      "webhookId": "69ece34e-b2d5-4386-811c-da20b931773d",
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "biAXmNFz4Q0ciNwS",
+          "name": "notify"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Loop Over Items6"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -2192,
+        -512
+      ],
+      "id": "f0b629d6-1d38-48c7-bb9d-9512bd083a65",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 987274949,
+          "mode": "list",
+          "cachedResultName": "waiting list daily",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=987274949"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        672
+      ],
+      "id": "9c9953b6-657a-43bd-aa44-82d7c8a2efc1",
+      "name": "Delete rows or columns from sheet4",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "waitBetweenTries": 10,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 987274949,
+          "mode": "list",
+          "cachedResultName": "waiting list daily",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=987274949"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id",
+              "lookupValue": "={{ $('Append row in sheet5').item.json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        672
+      ],
+      "id": "f708d299-5205-4a59-87ed-85f1dd058a89",
+      "name": "Get row(s) in sheet16",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\ntry {\n  var tmp = $('When Executed by Another Workflow').first().json.count;\n} \ncatch{\n  var tmp = 0  ;\n}\nvar len =$('When Executed by Another Workflow').first().json.len;\nfor (const item of $input.all()) {\n  item.json.count = tmp + Number($('Edit Fields1').first().json.Success);\n  item.json.max = Number(len);\n  item.json.success = Number($('Edit Fields1').first().json.Success);\n  item.json.fail = Number($('Edit Fields1').first().json.Error);\n  item.json.chk2 = tmp;\n  \n  item.json.user_id = $('When Executed by Another Workflow').first().json.user_id;\n}\nif ($input.all().join())\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1216,
+        -432
+      ],
+      "id": "6b5b9ab8-0b50-40e5-a5d3-cd37514fbf92",
+      "name": "Code in JavaScript",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e24c072-05cd-4bff-af3c-30696857b2c0",
+              "name": "count",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "2094cdd6-20a3-42de-b1ab-a091422d56a1",
+              "name": "max_len",
+              "value": "={{ $json.max }}",
+              "type": "number"
+            },
+            {
+              "id": "9c23bc63-894c-46b5-967d-81e4952ae8b1",
+              "name": "user_id",
+              "value": "={{ $json.user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "42e88085-a227-4e6f-be2a-7f5ed15e7a9a",
+              "name": "Success",
+              "value": "={{ $json.success }}",
+              "type": "number"
+            },
+            {
+              "id": "4c3ed975-4f27-4520-bd1f-ff30e0fca362",
+              "name": "Error",
+              "value": "={{ $json.fail }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1008,
+        -432
+      ],
+      "id": "2fa782ba-0ab1-42fb-9e0e-6751a167c7c3",
+      "name": "Edit Fields11",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 987274949,
+          "mode": "list",
+          "cachedResultName": "waiting list daily",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=987274949"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2064,
+        -96
+      ],
+      "id": "1052c45d-8c69-4bdb-9172-8213f9774016",
+      "name": "Delete rows or columns from sheet9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 987274949,
+          "mode": "list",
+          "cachedResultName": "waiting list daily",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=987274949"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "user_id",
+              "lookupValue": "={{ $json.user_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2352,
+        -96
+      ],
+      "id": "43583b51-332e-4150-a2ae-b22412b419cb",
+      "name": "Get row(s) in sheet37",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1696,
+        -96
+      ],
+      "id": "751e6740-aae4-4981-bd88-cf6b9ebea4b8",
+      "name": "Wait5",
+      "webhookId": "7290fcc1-e376-4a87-bac5-055835dd55ba"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1824,
+        -512
+      ],
+      "id": "ee23804a-d7c3-4510-a895-6e67436001ea",
+      "name": "Wait6",
+      "webhookId": "edf9e940-79b3-4edd-a3cf-b227573c9b7d"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields11').item.json.user_id }}",
+        "text": "=<b>Above is contents of waiting daily content {{ $('Edit Fields11').item.json.count }} / {{ $('Edit Fields11').item.json.max_len }}:</b> \n - With number of Success content: <b>{{ $('Edit Fields11').item.json.Success }}</b>\n - With number of Error content: <b>{{ $('Edit Fields11').item.json.Error }}</b> \n\n- There still more : <b>{{ $('Edit Fields11').item.json.max_len - $('Edit Fields11').item.json.count}} </b>\n\nUsing <b>/continue</b> to the following content",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1376,
+        -96
+      ],
+      "id": "f66dc29b-9217-48ae-ab84-c43e24801f9a",
+      "name": "Send a text message47",
+      "webhookId": "69ece34e-b2d5-4386-811c-da20b931773d",
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "biAXmNFz4Q0ciNwS",
+          "name": "notify"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.Image }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -3376,
+        -272
+      ],
+      "id": "ab6cb713-2ad5-4510-bd4b-cb8c117c61b7",
+      "name": "HTTP Request13",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -3712,
+        -416
+      ],
+      "id": "fb3ba5cf-ee88-431b-a6db-d0cebdf2b97a",
+      "name": "Loop Over Items6"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $json.user_id }}",
+        "binaryData": true,
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Edit    📝",
+                    "additionalFields": {
+                      "callback_data": "=edit {{ $json.sheet_id }} 1"
+                    }
+                  },
+                  {
+                    "text": " Approve    ✅",
+                    "additionalFields": {
+                      "callback_data": "=approve {{ $json.sheet_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Việt Nam   🇻🇳",
+                    "additionalFields": {
+                      "callback_data": "=VN {{ $json.sheet_id }}  {{ $json.Title }}"
+                    }
+                  },
+                  {
+                    "text": "English   🇺🇸",
+                    "additionalFields": {
+                      "callback_data": "=EN {{ $json.sheet_id }}  {{ $json.Title }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "caption": "=Title:\n<b>{{ $json.Title }}</b>\n\nBài viết tiếng Anh:\n{{ $json.En_Content }}\n\nBài viết tiếng Việt:\n{{ $json.VN_Content }}\n\ndate: <b>{{ $json.Date }}</b>",
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2944,
+        -176
+      ],
+      "id": "1edeb098-ae5c-4044-aa3e-306ffa63b04c",
+      "name": "Send a photo message1",
+      "webhookId": "69ece34e-b2d5-4386-811c-da20b931773d",
+      "credentials": {
+        "telegramApi": {
+          "id": "biAXmNFz4Q0ciNwS",
+          "name": "notify"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f4f516c-c1d4-491b-9f3c-00042ccd9f73",
+              "name": "Success",
+              "value": "={{ $('Loop Over Items6').all().filter(item => item.json.ok === true).length }}",
+              "type": "number"
+            },
+            {
+              "id": "cfd9d55a-7517-4fa9-a2f6-2cb16f8e0653",
+              "name": "Error",
+              "value": "={{ $('Loop Over Items6').all().filter(item => item.json.ok !== true).length }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3200,
+        -512
+      ],
+      "id": "a33377c0-e41c-47a4-8aa6-6256dcaed50a",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53418ef8-1cd6-4305-a131-432b3750f6e7",
+              "name": "count",
+              "value": "={{ $('Edit Fields11').item.json.count }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        -96
+      ],
+      "id": "07a6d74c-a89c-4752-8bef-c90610e9c575",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "Raw_data": "Mintern\n@MinswapIntern\n·\n49m\nBREAKING \n\nHOSKINSON CALLS OUT XRP CEO OVER CLARITY ACT DRAFT \n@IOHK_Charles\n  criticized Ripple CEO Brad Garlinghouse, taking aim at his support for the draft bill of the CLARITY Act.\n1\n3\n27\n643\nhttps://x.com/MinswapIntern/status/2013159497439871252",
+          "En_Content": "⚔️ <b>FIERY SHOWDOWN</b>\n\n<b>Charles Hoskinson</b> just publicly criticized Ripple CEO, Brad Garlinghouse.\n\nThe reason stems from Garlinghouse's support for the CLARITY Act bill. Tension between the two major figures of the crypto industry is heating up. 🔥\n\n<a href=\"https://x.com/MinswapIntern/status/2013159497439871252\"><i>View source</i></a>",
+          "VN_Content": "⚔️ <b>ĐỐI ĐẦU NẢY LỬA</b>\n\n<b>Charles Hoskinson</b> vừa công khai chỉ trích CEO Ripple, Brad Garlinghouse.\n\nNguyên nhân bắt nguồn từ việc Garlinghouse ủng hộ dự luật CLARITY Act. Căng thẳng giữa hai nhân vật lớn của ngành crypto đang nóng lên. 🔥\n\n<a href=\"https://x.com/MinswapIntern/status/2013159497439871252\"><i>Xem nguồn tin</i></a>",
+          "Links": "https://x.com/MinswapIntern/status/2013159497439871252",
+          "Author": "@MinswapIntern",
+          "Likes": 27,
+          "Retweets": 3,
+          "Replies": 1,
+          "Views": "643",
+          "Date": "19-01-2026 49m",
+          "Status": "Accept",
+          "row_number": 2,
+          "Title": "⚔️ FIERY SHOWDOWN",
+          "Image": "https://drive.google.com/uc?id=1TOmyBIrImPrCvGQrG5qHyGuDvvVUhL2m&export=download",
+          "user_id": 6990951014,
+          "sheet_id": 1754126807,
+          "len": 9,
+          "count": 0
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "Raw_data": "Mintern\n@MinswapIntern\n·\n13h\nBREAKING NEWS \n\nCRYPTO INDUSTRY IS THE ONLY DEFENSE AGAINST A DYSTOPIAN HELLSCAPE – CHARLES \n@IOHK_Charles\n  warns that we are sleepwalking into a future where AI and tech oligarchs track our every move. \n\nOur value could become a number, dictating our human experience.\nShow more\n14\n34\n247\n8K\nhttps://x.com/MinswapIntern/status/2013002830844436589",
+          "En_Content": "🚨 <b>Charles Hoskinson warns:</b> We are heading towards a dark future controlled by AI and tech giants, where every action is monitored. According to the founder of Cardano, the Crypto industry is the <b>only line of defense</b> against this scenario. 🤖\n\n<a href=\"https://x.com/MinswapIntern/status/2013002830844436589\">See details here</a>",
+          "VN_Content": "🚨 <b>Charles Hoskinson cảnh báo:</b> Chúng ta đang tiến tới một tương lai tăm tối do AI và các ông trùm công nghệ kiểm soát, nơi mọi hành động đều bị theo dõi. Theo nhà sáng lập Cardano, ngành công nghiệp Crypto là <b>hàng phòng thủ duy nhất</b> chống lại viễn cảnh này. 🤖\n\n<a href=\"https://x.com/MinswapIntern/status/2013002830844436589\">Xem chi tiết tại đây</a>",
+          "Links": "https://x.com/MinswapIntern/status/2013002830844436589",
+          "Author": "@MinswapIntern",
+          "Likes": 247,
+          "Retweets": 34,
+          "Replies": 14,
+          "Views": "8000",
+          "Date": "19-01-2026 13h",
+          "Status": "Accept",
+          "row_number": 3,
+          "Title": "Hoskinson: Crypto is AI Defense",
+          "Image": "https://drive.google.com/uc?id=1gCBnsmPHRtUniAdtz43O-yMkIobluQwV&export=download",
+          "user_id": 6990951014,
+          "sheet_id": 1754126807,
+          "len": 9,
+          "count": 1
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "Raw_data": "Mintern\n@MinswapIntern\n·\n13h\nBREAKING NEWS \n\nCRYPTO INDUSTRY IS THE ONLY DEFENSE AGAINST A DYSTOPIAN HELLSCAPE – CHARLES \n@IOHK_Charles\n  warns that we are sleepwalking into a future where AI and tech oligarchs track our every move. \n\nOur value could become a number, dictating our human experience.\nShow more\n14\n34\n247\n8K\nhttps://x.com/MinswapIntern/status/2013002830844436589",
+          "En_Content": "🚨 <b>Charles Hoskinson: \"Crypto is the only line of defense against a hellish scenario\"</b>\n\nThe Cardano founder warns we are \"sleepwalking\" into a future where AI and tech oligarchs monitor every action. Then, human value could be reduced to a number, dictating our entire lives. 🛡️\n\n<a href=\"https://x.com/MinswapIntern/status/2013002830844436589\">See details on X</a>",
+          "VN_Content": "🚨 <b>Charles Hoskinson: \"Crypto là phòng tuyến duy nhất chống lại viễn cảnh địa ngục\"</b>\n\nNhà sáng lập Cardano cảnh báo chúng ta đang \"mơ ngủ\" bước vào một tương lai nơi AI và giới tài phiệt công nghệ theo dõi mọi hành động. Khi đó, giá trị con người có thể bị quy thành một con số, định đoạt toàn bộ cuộc sống của chúng ta. 🛡️\n\n<a href=\"https://x.com/MinswapIntern/status/2013002830844436589\">Xem chi tiết tại X</a>",
+          "Links": "https://x.com/MinswapIntern/status/2013002830844436589",
+          "Author": "@MinswapIntern",
+          "Likes": 247,
+          "Retweets": 34,
+          "Replies": 14,
+          "Views": "8000",
+          "Date": "25-01-2026 13h",
+          "Status": "Waiting",
+          "row_number": 4,
+          "Title": "Crypto: Defense Against AI Control",
+          "Image": "https://drive.google.com/uc?id=1xvZFNU5QZwcx1yWqRftLAc-H4zNI7V-a&export=download",
+          "user_id": 6990951014,
+          "sheet_id": 1754126807,
+          "len": 9,
+          "count": 2
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "Raw_data": "Cardano 5PC\n@cardano_5pc\n·\nJan 22\n Minswap announces: The first $NIGHT Glacier Drop will thaw on Jan 29, 2026. LPs & MIN stakers can claim via Meowdrop .\n#Cardano #DeFi #Midnight #NIGHT #Airdrop #Crypto\n9\n83\n2K\nhttps://x.com/cardano_5pc/status/2014338645160087588",
+          "En_Content": "🎁 <a href=\"https://x.com/cardano_5pc/status/2014338645160087588\">Minswap announces</a> the first <b>$NIGHT</b> Glacier Drop will \"thaw\" on <b>29/01/2026</b>. Liquidity providers (LP) and MIN stakers can claim their tokens through the Meowdrop platform. 🗓️",
+          "VN_Content": "🎁 <a href=\"https://x.com/cardano_5pc/status/2014338645160087588\">Minswap công bố</a> đợt Glacier Drop <b>$NIGHT</b> đầu tiên sẽ \"tan băng\" vào ngày <b>29/01/2026</b>. Các nhà cung cấp thanh khoản (LP) và người stake MIN có thể nhận token của mình thông qua nền tảng Meowdrop. 🗓️",
+          "Links": "https://x.com/cardano_5pc/status/2014338645160087588",
+          "Author": "@cardano_5pc",
+          "Likes": 2000,
+          "Retweets": 83,
+          "Replies": 9,
+          "Views": "",
+          "Date": "25-01-2026 Jan 22",
+          "Status": "Waiting",
+          "row_number": 5,
+          "Title": "Minswap $NIGHT Glacier Drop",
+          "Image": "https://drive.google.com/uc?id=1nXqPJW5j0DbyOcAPksXRQb36w0JNSJF9&export=download",
+          "user_id": 6990951014,
+          "sheet_id": 1754126807,
+          "len": 9,
+          "count": 3
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "Raw_data": "Mintern\n@MinswapIntern\n·\n13h\nBREAKING NEWS \n\nCRYPTO INDUSTRY IS THE ONLY DEFENSE AGAINST A DYSTOPIAN HELLSCAPE – CHARLES \n@IOHK_Charles\n  warns that we are sleepwalking into a future where AI and tech oligarchs track our every move. \n\nOur value could become a number, dictating our human experience.\nShow more\n14\n34\n247\n8K\nhttps://x.com/MinswapIntern/status/2013002830844436589",
+          "En_Content": "⚠️ <b>Charles Hoskinson</b> warns that we are \"sleepwalking\" into a dystopian future, where AI and tech moguls monitor our every move.\n\nHe asserts that the crypto industry is the <b>only line of defense</b> against this scenario, where human value could be reduced to a number for control. 🛡️\n\nhttps://x.com/MinswapIntern/status/2013002830844436589",
+          "VN_Content": "⚠️ <b>Charles Hoskinson</b> cảnh báo chúng ta đang \"mộng du\" tiến vào một tương lai phản địa đàng, nơi AI và các ông trùm công nghệ theo dõi mọi hành động của chúng ta.\n\nÔng khẳng định ngành công nghiệp crypto chính là <b>tuyến phòng thủ duy nhất</b> chống lại viễn cảnh này, nơi giá trị con người có thể bị biến thành một con số để kiểm soát. 🛡️\n\nhttps://x.com/MinswapIntern/status/2013002830844436589",
+          "Links": "https://x.com/MinswapIntern/status/2013002830844436589",
+          "Author": "@MinswapIntern",
+          "Likes": 247,
+          "Retweets": 34,
+          "Replies": 14,
+          "Views": "8000",
+          "Date": "26-01-2026 13h",
+          "Status": "Waiting",
+          "row_number": 6,
+          "Title": "Hoskinson: Crypto vs. AI Dystopia",
+          "Image": "https://drive.google.com/uc?id=1tJkdpVohtIx-yyiBogDwLcYE-MEuFOmi&export=download",
+          "user_id": 6990951014,
+          "sheet_id": 1754126807,
+          "len": 9,
+          "count": 4
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet14": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message28": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet37",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet16": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields11": {
+      "main": [
+        [
+          {
+            "node": "Send a text message28",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet9": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet37": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Send a text message47",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message47": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request13": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "ba581f05-63d3-498e-98aa-6b51aac6bd12",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ddc78abf6d26c6050fafb0ba452cf56a55cb8482e5cde128d75a821055f99c24"
+  },
+  "id": "Q7fnpvYdw5wRlibtNJmcG",
+  "tags": []
+}

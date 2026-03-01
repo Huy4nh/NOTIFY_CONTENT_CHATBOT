@@ -1,0 +1,1234 @@
+{
+  "name": "daily_crawing",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://unified-wahoo-daring.ngrok-free.app/X/content",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{$json['Link Profile']}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 999999
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -608,
+        -672
+      ],
+      "id": "580528cd-21e5-4333-9f9d-d2a667e06f6c",
+      "name": "HTTP Request3",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1570868660,
+          "mode": "list",
+          "cachedResultName": "X Profile Link",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1570868660"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        -592
+      ],
+      "id": "1b9184b8-7ef0-4141-aea0-0be40d30cd0b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -864,
+        -656
+      ],
+      "id": "39a158cb-d4c5-42df-b638-0cf031e2784d",
+      "name": "Loop Over Items",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Bạn là biên tập viên tin tức cho kênh Telegram.\n\nNhiệm vụ:\n- Tóm tắt nội dung dưới đây thành MỘT tin tức ngắn gọn, hấp dẫn.\n- Độ dài: 3–5 câu hoặc 500 ký tự trở xuống.\n- Ngôn ngữ: {{vi|en}} (tùy chọn).\n- Giữ phong cách: ngắn gọn, súc tích, dễ đọc, phù hợp Telegram.\n- Làm nổi bật điểm quan trọng và đặc biệt nhất trong nội dung.\n- Không thêm lời dẫn, không bình luận cá nhân.\n- Không cần dẫn hoặc giải thích chỉ xuất ra đúng nội dung tin tức.\n- Có thể thêm emoji để tăng độ thu hút (tối đa 2 emoji).\n- Cấu trúc phân bổ nội dung phải đẹp có in đậm icon theo format của telegram parse mode là html\n- chèn cả nội link nội dung nữa {{ $('Loop Over Items1').item.json.link }}\nNội dung nguồn:\n {\n    \"displayName\": {{ $('Loop Over Items1').item.json.displayName }},\n    \"username\":{{ $('Loop Over Items1').item.json.username }},\n    \"timestamp\": {{$now.toFormat('dd-MM-yyyy') +\" \" +$json.timestamp}},\n    \"language\": {{ $('Loop Over Items1').item.json.language }},\n    \"content\": {{ $('Loop Over Items1').item.json.content }},\n    \"mentions\": {{ $('Loop Over Items1').item.json.mentions }},\n    \"hashtags\":{{ $('Loop Over Items1').item.json.hashtags }},\n    \"engagement\": {\n      \"replies\": {{ $('Loop Over Items1').item.json.engagement.replies }},\n      \"reposts\": {{ $('Loop Over Items1').item.json.engagement.reposts }},\n      \"likes\": {{ $('Loop Over Items1').item.json.engagement.likes }},\n      \"views\": {{ $('Loop Over Items1').item.json.engagement.views }}\n    }\n    \"link\": {{ $('Loop Over Items1').item.json.link }}\n  }",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1456,
+        -736
+      ],
+      "id": "f2a14215-18f5-4805-99c4-9fcefe2c3171",
+      "name": "AI Agent12"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-pro-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -512
+      ],
+      "id": "bef6b444-2fef-4b7b-b2f7-87e8021ba644",
+      "name": "Google Gemini Chat Model12",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Nk7Pd9f1YTDyhp5Z",
+          "name": "AIBamboo gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=- Translate to English and the output contains only translated English \n- Do not change the Content html only translated VN text to English\n- Content: {{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1808,
+        -736
+      ],
+      "id": "834024f3-9f79-45cb-9dea-3b61d3155bd9",
+      "name": "AI Agent13"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        -512
+      ],
+      "id": "49b20bab-e265-49f9-843f-4cb1d628dad0",
+      "name": "Google Gemini Chat Model13",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Nk7Pd9f1YTDyhp5Z",
+          "name": "AIBamboo gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=- Give me the title of this content \n- Output only the title, keep it short, and output exactly one title.\n {{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        -736
+      ],
+      "id": "4a1d2754-66d5-463b-b97c-58e81541ef7b",
+      "name": "AI Agent14"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -512
+      ],
+      "id": "37b72017-5974-4145-98c3-c96257e13ea0",
+      "name": "Google Gemini Chat Model14",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Nk7Pd9f1YTDyhp5Z",
+          "name": "AIBamboo gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        -624
+      ],
+      "id": "b93a49a7-f9ef-4726-af07-726c870efb7f",
+      "name": "Loop Over Items1",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "content",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -672
+      ],
+      "id": "c8eb1b55-3afd-4527-8396-3f22c9e319b1",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754126807,
+          "mode": "list",
+          "cachedResultName": "X Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1754126807"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Author": "={{ $('Loop Over Items1').item.json.username }}",
+            "Raw_data": "={{ $('Loop Over Items1').item.json.raw_data }}",
+            "VN_Content": "={{ $('AI Agent12').item.json.output }}",
+            "En_Content": "={{ $('AI Agent13').item.json.output }}",
+            "Likes": "={{ $('Loop Over Items1').item.json.engagement.likes }}",
+            "Retweets": "={{ $('Loop Over Items1').item.json.engagement.reposts }}",
+            "Replies": "={{ $('Loop Over Items1').item.json.engagement.replies }}",
+            "Views": "={{ $('Loop Over Items1').item.json.engagement.views }}",
+            "Date": "={{$now.toFormat('dd-MM-yyyy') +\" \" +$('Loop Over Items1').item.json.timestamp}}",
+            "Status": "Waiting",
+            "Title": "={{ $('AI Agent14').item.json.output }}",
+            "Link": "={{ $('Loop Over Items1').item.json.link }}",
+            "Image": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Author",
+              "displayName": "Author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Raw_data",
+              "displayName": "Raw_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "En_Content",
+              "displayName": "En_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "VN_Content",
+              "displayName": "VN_Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Likes",
+              "displayName": "Likes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Retweets",
+              "displayName": "Retweets",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Replies",
+              "displayName": "Replies",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image",
+              "displayName": "Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2992,
+        -576
+      ],
+      "id": "4989e782-7903-4780-a61d-5b36c4a4c147",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1280,
+        -864
+      ],
+      "id": "e467758f-9ee6-4700-b424-0c80c1234ade",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754126807,
+          "mode": "list",
+          "cachedResultName": "X Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1754126807"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        -656
+      ],
+      "id": "cf9d30f9-3ab3-4d4c-8a33-9521f8b05a9d",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fce5a7a9-a323-4c8f-9c2a-24838e945045",
+              "leftValue": "={{ $json.Links }}",
+              "rightValue": "={{ $('Loop Over Items1').item.json.link }}",
+              "operator": {
+                "type": "array",
+                "operation": "contains",
+                "rightType": "any"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        -944
+      ],
+      "id": "0af5b5f6-8ccf-4a3c-8e08-df404f95bba8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "=Links"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -736
+      ],
+      "id": "d3ad87f5-c876-41d7-8094-5f832f46cf2e",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -848,
+        -1248
+      ],
+      "id": "be28ae85-fa0d-4017-bf95-8108fdba61a0",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754126807,
+          "mode": "list",
+          "cachedResultName": "X Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1754126807"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -576,
+        -1168
+      ],
+      "id": "7bd09082-58fd-4946-ac53-4a697b59b728",
+      "name": "Delete rows or columns from sheet",
+      "executeOnce": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754126807,
+          "mode": "list",
+          "cachedResultName": "X Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1754126807"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Waiting"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        -1104
+      ],
+      "id": "b6a58cc2-03b1-48d5-b681-b0e3a517c8df",
+      "name": "x_content",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1214166752,
+          "mode": "list",
+          "cachedResultName": "Custom Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1214166752"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Waiting"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        -864
+      ],
+      "id": "5cca3364-fe1d-4c21-ae35-b0dda96eb22c",
+      "name": "custom",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -832,
+        -864
+      ],
+      "id": "55469e0c-4c94-4dfb-a44a-6d6cd074beba",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk",
+          "mode": "list",
+          "cachedResultName": "MKT_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1214166752,
+          "mode": "list",
+          "cachedResultName": "Custom Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M1OwL1cfxiWes70wT4e8lkikNHkN4vehHVUxcZysErk/edit#gid=1214166752"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -608,
+        -864
+      ],
+      "id": "8cc2cd38-db25-4361-817f-e47a6a9ba965",
+      "name": "Delete rows or columns from sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ookRK03cCBkBIFgs",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://unified-wahoo-daring.ngrok-free.app/img",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ $json.output }}\n{{ $('AI Agent13').item.json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2512,
+        -736
+      ],
+      "id": "d2952da0-55f6-46a2-840c-33182aaa4c9c",
+      "name": "HTTP Request",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 200,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('AI Agent14').item.json.output.replaceAll(\" \",\"_\") }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "=1ZC1GdDvr04quxhdRZun_eu85B1cErpjb",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2800,
+        -736
+      ],
+      "id": "50f77ea6-06f6-44f8-afdb-23b19f16305f",
+      "name": "Upload file",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kzS8bqtgiQVezuXt",
+          "name": "Google Drive  tre viet account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ \n  ($('Loop Over Items2').item.json.Image.match(/(?:id=|\\/d\\/)([a-zA-Z0-9_-]+)/) || [])[1] \n}}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        128,
+        -1088
+      ],
+      "id": "a5c23d53-316d-4381-9e59-5f5e10fa09f1",
+      "name": "Delete a file",
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "kzS8bqtgiQVezuXt",
+          "name": "Google Drive  tre viet account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        -400
+      ],
+      "id": "56a7642e-c70c-4765-9c79-eebb0e0d9e80",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3200,
+        -576
+      ],
+      "id": "4f51f5d7-64bf-4e2f-b322-f6f4791e1bff",
+      "name": "Wait",
+      "webhookId": "c7e628bc-fe25-43c6-bd05-1620ce1b968a"
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        -400
+      ],
+      "id": "5ecd958d-79fa-4b7c-b6bd-258df9079cce",
+      "name": "Wait1",
+      "webhookId": "0780d822-8a00-422a-8199-93a4cd51d0f8"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        -1168
+      ],
+      "id": "2bf76926-3dc9-4c53-9937-5cd3e2409e72",
+      "name": "Wait2",
+      "webhookId": "502c065a-2d7a-4bd0-a139-991f4979f41e"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        -1088
+      ],
+      "id": "f05c60b4-d271-4931-974b-cfe5044513cc",
+      "name": "Wait3",
+      "webhookId": "2cde689b-06e8-42c7-a307-7fe5d564f011"
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2026-02-03T00:00:25.008-05:00",
+          "Readable date": "February 3rd 2026, 12:00:25 am",
+          "Readable time": "12:00:25 am",
+          "Day of week": "Tuesday",
+          "Year": "2026",
+          "Month": "February",
+          "Day of month": "03",
+          "Hour": "00",
+          "Minute": "00",
+          "Second": "25",
+          "Timezone": "America/New_York (UTC-05:00)"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent12": {
+      "main": [
+        [
+          {
+            "node": "AI Agent13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model12": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent12",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent13": {
+      "main": [
+        [
+          {
+            "node": "AI Agent14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model13": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent13",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent14": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model14": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent14",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "custom",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "x_content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "x_content": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "custom": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Delete rows or columns from sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "985c3b5e-5e78-457f-a167-ec51d85417b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ddc78abf6d26c6050fafb0ba452cf56a55cb8482e5cde128d75a821055f99c24"
+  },
+  "id": "XSGMlGcUKFmsuOya",
+  "tags": []
+}
